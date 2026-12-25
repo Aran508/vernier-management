@@ -1,0 +1,22 @@
+PASS interior page count = 102 (even, matches spine calculation)
+PASS every interior page is 8.5 x 11 in
+PASS CutieWorld_Interior_8.5x11.pdf: all 2 font entries embedded
+PASS CutieWorld_Interior_8.5x11.pdf: pure vector, no raster images
+PASS CutieWorld_Interior_8.5x11.pdf: no transparency states
+PASS CutieWorld_Cover_FullWrap.pdf: all 2 font entries embedded
+PASS CutieWorld_Cover_FullWrap.pdf: pure vector, no raster images
+PASS CutieWorld_Cover_FullWrap.pdf: no transparency states
+PASS interior uses only pure black and white (gray levels [0.0, 1.0])
+PASS thinnest interior stroke = 2.00 pt (KDP minimum 0.75 pt)
+PASS art on pages 3, 5 ... 101; every back is blank
+PASS nothing cropped; smallest measured margins (in): gutter 0.59, outer 0.59, top 0.59, bottom 0.58
+PASS 50 PNGs, each 2550 x 3300 px, 300 DPI, 1-bit black/white
+PASS white space: ink covers 4.7% to 11.7% of each page
+PASS no two PNGs identical
+PASS most alike pair: 25_Cute_Puppy / 48_Cute_Teddy_Bear, correlation 0.54 (1.00 = same)
+PASS cover wrap 17.4797 x 11.2500 in (spine 0.2297 in, bleed 0.125 in)
+PASS spine text clearance 0.0633 / 0.0664 in (minimum 0.0625)
+PASS 2 x 1.2 in barcode area is clear
+sizes: interior 0.5 MB, cover 0.09 MB
+
+RESULT: all checks passed
