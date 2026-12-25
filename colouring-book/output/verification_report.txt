@@ -7,16 +7,16 @@ PASS CutieWorld_Cover_FullWrap.pdf: all 2 font entries embedded
 PASS CutieWorld_Cover_FullWrap.pdf: pure vector, no raster images
 PASS CutieWorld_Cover_FullWrap.pdf: no transparency states
 PASS interior uses only pure black and white (gray levels [0.0, 1.0])
-PASS thinnest interior stroke = 2.00 pt (KDP minimum 0.75 pt)
+PASS thinnest interior stroke = 0.96 pt (KDP minimum 0.75 pt)
 PASS art on pages 3, 5 ... 101; every back is blank
-PASS nothing cropped; smallest measured margins (in): gutter 0.59, outer 0.59, top 0.59, bottom 0.58
+PASS nothing cropped; smallest measured margins (in): gutter 0.57, outer 0.56, top 0.57, bottom 0.59
 PASS 50 PNGs, each 2550 x 3300 px, 300 DPI, 1-bit black/white
-PASS white space: ink covers 4.7% to 11.7% of each page
+PASS white space: ink covers 3.9% to 10.4% of each page
 PASS no two PNGs identical
-PASS most alike pair: 25_Cute_Puppy / 48_Cute_Teddy_Bear, correlation 0.54 (1.00 = same)
+PASS most alike pair: 18_Cute_Chibi_Boy / 20_Little_Fantasy_Warrior, correlation 0.61 (1.00 = same)
 PASS cover wrap 17.4797 x 11.2500 in (spine 0.2297 in, bleed 0.125 in)
 PASS spine text clearance 0.0633 / 0.0664 in (minimum 0.0625)
 PASS 2 x 1.2 in barcode area is clear
-sizes: interior 0.5 MB, cover 0.09 MB
+sizes: interior 6.0 MB, cover 0.49 MB
 
 RESULT: all checks passed

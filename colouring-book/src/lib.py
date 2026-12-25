@@ -11,6 +11,102 @@ from contextlib import contextmanager
 WHITE, BLACK = "white", "black"
 BOLD, MED, FINE = 4.2, 3.2, 2.4  # line weights in points at interior size
 K = 0.5522847498
+INNER = .72  # interior lines are finer than the outer contour
+
+
+def inked(fn):
+    """Mark everything a character function draws as one object with a heavy outer contour."""
+    def wrapper(d, *a, **k):
+        start = len(d.ops)
+        fn(d, *a, **k)
+        m = d.m
+        d.ops[start:] = [("group", d.ops[start:], math.sqrt(abs(m[0] * m[3] - m[1] * m[2])))]
+    wrapper.__name__ = fn.__name__
+    return wrapper
+
+
+def _leaves(ops):
+    for op in ops:
+        if op[0] == "group":
+            yield from _leaves(op[1])
+        else:
+            yield op
+
+
+def _wobble(x, y):
+    """Small smooth displacement so lines are not mechanically perfect."""
+    return (x + .42 * math.sin(y / 15 + x / 43) + .2 * math.sin(x / 8.7 - y / 21),
+            y + .42 * math.sin(x / 17 - y / 39) + .2 * math.sin(y / 9.1 + x / 24))
+
+
+def _flatten(cmds, T):
+    """Commands -> [(points, closed)] in page points."""
+    subs, pts = [], []
+    for c in cmds:
+        if c[0] == "M":
+            if len(pts) > 1:
+                subs.append((pts, False))
+            pts = [T(c[1], c[2])]
+        elif c[0] == "Z":
+            if len(pts) > 1:
+                subs.append((pts + [pts[0]], True))
+            pts = []
+        else:
+            p0 = pts[-1]
+            q = [p0] + [T(c[i], c[i + 1]) for i in range(1, len(c), 2)]
+            length = sum(math.dist(q[i], q[i + 1]) for i in range(len(q) - 1))
+            n = max(1, int(length / 3.0) + (3 if len(q) == 4 else 0))
+            for k in range(1, n + 1):
+                t = k / n
+                u = 1 - t
+                if len(q) == 4:
+                    w = (u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t)
+                else:
+                    w = (u, t)
+                pts.append((sum(a * b[0] for a, b in zip(w, q)), sum(a * b[1] for a, b in zip(w, q))))
+    if len(pts) > 1:
+        subs.append((pts, math.dist(pts[0], pts[-1]) < .5))
+    return [([_wobble(*pt) for pt in s], c) for s, c in subs]
+
+
+def _nib(cv, pts, closed, base, floor=1.0, taper_ends=True):
+    """Stroke a polyline with pressure: heavier on the shadow side, tapered at open ends."""
+    seg = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    total = sum(seg)
+    if not total:
+        return
+    area = sum(pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1] for i in range(len(pts) - 1))
+    turn = 1 if area >= 0 else -1
+    taper = min(13.0, total * .42)
+    dist, run, run_w = 0.0, [pts[0]], None
+
+    def emit():
+        path = cv.beginPath()
+        path.moveTo(*run[0])
+        for q in run[1:]:
+            path.lineTo(*q)
+        cv.setLineWidth(run_w)
+        cv.drawPath(path, stroke=1, fill=0)
+
+    for i, ln in enumerate(seg):
+        if not ln:
+            continue
+        a, b = pts[i], pts[i + 1]
+        mid = dist + ln / 2
+        nx, ny = turn * (b[1] - a[1]) / ln, -turn * (b[0] - a[0]) / ln
+        light = nx * .55 - ny * .83
+        k = 1 + (.34 * max(0, light) - .12 * max(0, -light) if closed else .05) + .07 * math.sin(mid / 14)
+        if not closed and taper_ends:
+            k *= .4 + .6 * min(1.0, min(mid, total - mid) / taper)
+        w = round(max(floor, base * k) / .12) * .12
+        if run_w is None:
+            run_w = w
+        if w != run_w:
+            emit()
+            run, run_w = [a], w
+        run.append(b)
+        dist += ln
+    emit()
 
 
 class Drawing:
@@ -147,7 +243,7 @@ class Drawing:
     # ---------- output ----------
     def bbox(self):
         xs, ys = [], []
-        for op in self.ops:
+        for op in _leaves(self.ops):
             if op[0] == "text":
                 continue
             cur = (0, 0)
@@ -192,45 +288,65 @@ class Drawing:
             else:
                 (cv.setFillColor if f else cv.setStrokeColor)(HexColor(col))
 
-        def mk(cmds):
-            p = cv.beginPath()
-            for c in cmds:
-                if c[0] == "M":
-                    p.moveTo(*T(c[1], c[2]))
-                elif c[0] == "L":
-                    p.lineTo(*T(c[1], c[2]))
-                elif c[0] == "C":
-                    p.curveTo(*T(c[1], c[2]), *T(c[3], c[4]), *T(c[5], c[6]))
+        def shape(subs):
+            path = cv.beginPath()
+            for pts, closed in subs:
+                path.moveTo(*pts[0])
+                for q in pts[1:]:
+                    path.lineTo(*q)
+                if closed:
+                    path.close()
+            return path
+
+        def tube_width(op):
+            return max(op[4], (op[3] * INNER * lw + 2.0) / s) * s
+
+        def halo(ops, extra):
+            for op in _leaves(ops):
+                if op[0] == "path" and op[2] and op[3]:
+                    base = op[3] * INNER * lw
+                elif op[0] == "tube":
+                    base = tube_width(op) + op[3] * INNER * lw
                 else:
-                    p.close()
-            return p
+                    continue
+                paint("stroke", BLACK)
+                for pts, closed in _flatten(op[1], T):
+                    _nib(cv, pts, closed, base + 2 * extra, taper_ends=False)
+
+        def draw(ops):
+            for op in ops:
+                if op[0] == "group":
+                    halo(op[1], 2.0 * lw * min(1.15, max(.35, op[2] * s / .55)))
+                    draw(op[1])
+                elif op[0] == "path":
+                    _, cmds, fill, w, stroke = op
+                    subs = _flatten(cmds, T)
+                    if fill:
+                        paint("fill", fill)
+                        cv.drawPath(shape(subs), stroke=0, fill=1)
+                    if w:
+                        paint("stroke", stroke)
+                        for pts, closed in subs:
+                            _nib(cv, pts, closed, w * INNER * lw)
+                elif op[0] == "tube":
+                    _, cmds, fill, w, _width = op
+                    subs = _flatten(cmds, T)
+                    width = tube_width(op)
+                    paint("stroke", BLACK)
+                    for pts, closed in subs:
+                        _nib(cv, pts, closed, width + w * INNER * lw, taper_ends=False)
+                    paint("stroke", fill)
+                    cv.setLineWidth(width - w * INNER * lw)
+                    cv.drawPath(shape(subs), stroke=1, fill=0)
+                else:
+                    _, x, y, t, size, font, fill = op
+                    paint("fill", fill)
+                    cv.setFont(font, size * s)
+                    cv.drawCentredString(*T(x, y), t)
 
         cv.saveState()
         cv.setLineCap(1)
         cv.setLineJoin(1)
-        for op in self.ops:
-            if op[0] == "path":
-                _, cmds, fill, w, stroke = op
-                if fill:
-                    paint("fill", fill)
-                if w:
-                    paint("stroke", stroke)
-                    cv.setLineWidth(w * lw)
-                cv.drawPath(mk(cmds), stroke=1 if w else 0, fill=1 if fill else 0)
-            elif op[0] == "tube":
-                _, cmds, fill, w, width = op
-                p = mk(cmds)
-                width = max(width, (w * lw + 2.0) / s)   # keep thin limbs open enough to colour
-                paint("stroke", BLACK)
-                cv.setLineWidth(width * s + w * lw)
-                cv.drawPath(p, stroke=1, fill=0)
-                paint("stroke", fill)
-                cv.setLineWidth(width * s - w * lw)
-                cv.drawPath(p, stroke=1, fill=0)
-            else:
-                _, x, y, t, size, font, fill = op
-                paint("fill", fill)
-                cv.setFont(font, size * s)
-                cv.drawCentredString(*T(x, y), t)
+        draw(self.ops)
         cv.restoreState()
         return s

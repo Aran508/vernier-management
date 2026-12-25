@@ -1,6 +1,6 @@
 """Reusable original cartoon parts: faces, limbs, plants, sky, props."""
 import math
-from lib import WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, WHITE, BLACK, BOLD, MED, FINE
 
 
 def polar(cx, cy, r, deg):
@@ -14,6 +14,10 @@ def eye(d, x, y, r, style="shine"):
         d.ellipse(x, y, r, r * 1.18, BLACK, FINE)
         d.circle(x - r * .3, y - r * .45, r * .42, WHITE, 0)
         d.circle(x + r * .38, y + r * .45, r * .2, WHITE, 0)
+        d.circle(x + r * .5, y - r * .25, r * .11, WHITE, 0)
+        d.arc(x, y - r * .1, r * 1.3, r * 1.55, 225, 315, MED)
+        side = -1 if x < 500 else 1
+        d.line((x + side * r * .95, y - r * .95), (x + side * r * 1.45, y - r * 1.3), w=MED)
     elif style == "happy":
         d.arc(x, y + r * .4, r, r, 200, 340, BOLD)
     elif style == "sleep":
@@ -50,7 +54,10 @@ def face(d, x, y, s, eyes="shine", m="smile", gap=1.0, cheeks=True, brows=False,
         else:
             eye(d, x + side * ex, y, s * .17, eyes)
         if cheeks:
-            d.ellipse(x + side * (ex + s * .25), y + s * .34, s * .15, s * .095, cheek, FINE)
+            cx_, cy_ = x + side * (ex + s * .25), y + s * .34
+            d.ellipse(cx_, cy_, s * .15, s * .095, cheek, FINE)
+            for k in (-.06, .01, .08):
+                d.line((cx_ + s * k, cy_ - s * .04), (cx_ + s * (k - .03), cy_ + s * .045), w=FINE)
         if brows:
             d.arc(x + side * ex, y - s * .16, s * .2, s * .14, 230, 310, MED)
     mouth(d, x, y + s * .38, s * .22, m)
@@ -61,6 +68,9 @@ def hand(d, x, y, r, ang=0, fill=WHITE):
     with d.at(x, y, rot=ang):
         d.ellipse(r * .2, -r * .75, r * .42, r * .55, fill, BOLD, rot=25)
         d.circle(0, 0, r, fill)
+        if r >= 34:
+            d.arc(r * .45, -r * .18, r * .45, r * .3, -30, 80, FINE)
+            d.arc(r * .45, r * .32, r * .42, r * .28, -30, 80, FINE)
 
 
 def arm(d, pts, width=26, r=28, fill=WHITE, hfill=None):
@@ -76,6 +86,10 @@ def shoe(d, x, y, s, side=1, fill=WHITE):
                 ("C", s * 1.3, -s * .15, s * 1.3, s * .45, s * .9, s * .5),
                 ("L", -s * .45, s * .5), ("C", -s * .65, s * .5, -s * .7, s * .45, -s * .7, s * .35), ("Z",)], fill)
         d.line((-s * .55, s * .2), (s * .2, s * .28), (s * 1.02, s * .18), w=FINE)
+        d.curve((s * .62, -s * .14), (s * .5, 0), (s * .55, s * .15), (s * .72, s * .2), w=FINE)
+        for k in (0, .2):
+            d.line((s * (k - .15), -s * .33), (s * (k + .12), -s * .12), w=FINE)
+            d.line((s * (k + .12), -s * .33), (s * (k - .15), -s * .12), w=FINE)
 
 
 def leg(d, x, y, fx, fy, width=28, s=42, side=1, fill=WHITE, sfill=None):
@@ -84,11 +98,16 @@ def leg(d, x, y, fx, fy, width=28, s=42, side=1, fill=WHITE, sfill=None):
 
 
 # ---------- plants ----------
-def leaf(d, x, y, ln, wd, ang, fill=WHITE):
+def leaf(d, x, y, ln, wd, ang, fill=WHITE, plain=False):
     with d.at(x, y, rot=ang):
         d.path([("M", 0, 0), ("C", ln * .2, -wd, ln * .75, -wd * .8, ln, 0),
                 ("C", ln * .75, wd * .8, ln * .2, wd, 0, 0), ("Z",)], fill)
+        if plain or ln < 60:
+            return
         d.line((ln * .08, 0), (ln * .45, -wd * .08), (ln * .78, 0), w=FINE)
+        for t in (.25, .43, .6) if ln >= 110 else ():
+            for k in (-1, 1):
+                d.curve((ln * t, -wd * .04), (ln * (t + .07), k * wd * .1), (ln * (t + .1), k * wd * .22), (ln * (t + .15), k * wd * .34), w=FINE)
 
 
 def flower(d, x, y, r, n=5, stem=0, fill=WHITE, center=WHITE, lf=WHITE):
@@ -99,7 +118,11 @@ def flower(d, x, y, r, n=5, stem=0, fill=WHITE, center=WHITE, lf=WHITE):
         a = -90 + i * 360 / n
         px, py = polar(x, y, r * .7, a)
         d.ellipse(px, py, r * .55, r * .42, fill, MED, rot=a)
+        if r >= 36:
+            d.line(polar(x, y, r * .5, a), polar(x, y, r * .95, a), w=FINE)
     d.circle(x, y, r * .42, center, MED)
+    for i in range(5 if r >= 36 else 0):
+        d.circle(*polar(x, y, r * .2, i * 72 + 20), r * .045, BLACK, 0)
 
 
 def tulip(d, x, y, r, stem, fill=WHITE, lf=WHITE):
@@ -108,6 +131,8 @@ def tulip(d, x, y, r, stem, fill=WHITE, lf=WHITE):
     leaf(d, x, y + stem, r * 2.2, r * .7, -52, lf)
     d.path([("M", x - r, y - r * .9), ("L", x - r * .4, y - r * .35), ("L", x, y - r * 1.1), ("L", x + r * .4, y - r * .35),
             ("L", x + r, y - r * .9), ("C", x + r * 1.2, y + r * .9, x - r * 1.2, y + r * .9, x - r, y - r * .9), ("Z",)], fill)
+    for k in (-1, 1):
+        d.curve((x + k * r * .15, y + r * .4), (x + k * r * .5, y + r * .2), (x + k * r * .55, y - r * .15), (x + k * r * .4, y - r * .35), w=FINE)
 
 
 def grass(d, x, y, s=30, fill=WHITE):
@@ -124,6 +149,15 @@ def ground(d, y, x0=0, x1=1000, tufts=(), bumps=3, h=14):
     d.line(*pts, w=BOLD)
     for tx in tufts:
         grass(d, tx, y + 28, 30)
+    n = max(3, int((x1 - x0) / 150))
+    for i in range(n):
+        px = x0 + (x1 - x0) * (i + .5) / n + (i * 37 % 41) - 20
+        py = y + h + 18 + (i * 53 % 29)
+        if i % 2:
+            d.ellipse(px, py, 15, 9, WHITE, FINE, rot=i * 23 % 40 - 20)
+        else:
+            for dx, top in ((-12, 16), (0, 26), (12, 14)):
+                d.curve((px + dx * .4, py + 8), (px + dx * .5, py - 4), (px + dx * .8, py - top * .6), (px + dx, py - top + 6), w=FINE)
 
 
 def pine(d, x, y, h, fill=WHITE, trunk=WHITE):
@@ -134,6 +168,8 @@ def pine(d, x, y, h, fill=WHITE, trunk=WHITE):
         d.path([("M", x, by - h * .38), ("C", x + w * .15, by - h * .2, x + w * .3 * ww, by - h * .08, x + w * .5 * ww, by),
                 ("C", x + w * .2, by + h * .045, x - w * .2, by + h * .045, x - w * .5 * ww, by),
                 ("C", x - w * .3 * ww, by - h * .08, x - w * .15, by - h * .2, x, by - h * .38), ("Z",)], fill)
+        for k in (-.28, -.06, .18):
+            d.curve((x + w * ww * k, by - h * .055), (x + w * ww * (k + .03), by - h * .02), (x + w * ww * (k + .08), by - h * .02), (x + w * ww * (k + .11), by - h * .05), w=FINE)
 
 
 def bush(d, x, y, w, h, fill=WHITE):
@@ -141,6 +177,8 @@ def bush(d, x, y, w, h, fill=WHITE):
             ("C", x - w * .72, y - h * .5, x - w * .42, y - h * .85, x - w * .25, y - h * .65),
             ("C", x - w * .22, y - h * 1.2, x + w * .2, y - h * 1.2, x + w * .25, y - h * .68),
             ("C", x + w * .45, y - h * .9, x + w * .72, y - h * .5, x + w / 2, y), ("Z",)], fill)
+    for dx, dy, a in ((-.3, -.3, -40), (-.08, -.6, -80), (.18, -.35, -120), (.32, -.55, -60), (.02, -.2, -100)):
+        leaf(d, x + w * dx, y + h * dy, h * .24, h * .09, a, fill) if h >= 160 else d.arc(x + w * dx, y + h * dy, h * .12, h * .1, 200, 340, FINE)
 
 
 def tree(d, x, y, h, fill=WHITE, trunk=WHITE, apples=0):
@@ -158,6 +196,12 @@ def tree(d, x, y, h, fill=WHITE, trunk=WHITE, apples=0):
         cmds.append(("C", *c1, *c2, *pts[(i + 1) % 10]))
     cmds.append(("Z",))
     d.path(cmds, fill)
+    for k, (dx, dy) in enumerate(((-.2, -.06), (-.06, -.2), (.15, -.14), (.22, .06), (.04, .14), (-.17, .13), (.02, -.02))):
+        d.arc(x + h * dx, cy + h * dy, h * .04, h * .033, 190, 350, FINE)
+        d.arc(x + h * (dx + .045), cy + h * (dy + .02), h * .028, h * .022, 190, 350, FINE)
+    for k in (-1, 1):
+        d.curve((x + k * h * .02, y - h * .05), (x + k * h * .035, y - h * .15), (x + k * h * .01, y - h * .25), (x + k * h * .03, y - h * .36), w=FINE)
+    d.ellipse(x, y - h * .22, h * .016, h * .028, WHITE, FINE)
     for i in range(apples):
         px, py = polar(x, cy, h * .16, i * 360 / apples - 60)
         d.circle(px, py, h * .045, WHITE, MED)
@@ -172,11 +216,17 @@ def cloud(d, x, y, w, fill=WHITE):
             ("C", x - w * .3, y - h, x + w * .08, y - h * 1.08, x + w * .15, y - h * .66),
             ("C", x + w * .36, y - h * .9, x + w * .56, y - h * .55, x + w * .42, y - h * .38),
             ("C", x + w * .62, y - h * .3, x + w * .56, y, x + w * .36, y), ("Z",)], fill)
+    d.curve((x - w * .3, y - h * .2), (x - w * .34, y - h * .4), (x - w * .18, y - h * .44), (x - w * .14, y - h * .3), w=FINE)
+    d.curve((x + w * .1, y - h * .16), (x + w * .14, y - h * .34), (x + w * .3, y - h * .34), (x + w * .34, y - h * .2), w=FINE)
+    d.curve((x - w * .06, y - h * .72), (x - w * .02, y - h * .84), (x + w * .08, y - h * .84), (x + w * .11, y - h * .72), w=FINE)
 
 
 def star(d, x, y, r, ang=0, fill=WHITE, w=MED, inner=.48):
     pts = [polar(x, y, r if i % 2 == 0 else r * inner, -90 + ang + i * 36) for i in range(10)]
     d.poly(pts, fill, w)
+    if r > 40:
+        for i in range(0, 10, 2):
+            d.line(polar(x, y, r * .72, -90 + ang + i * 36), polar(x, y, r * .86, -90 + ang + i * 36), w=FINE)
 
 
 def sparkle(d, x, y, r, fill=WHITE):
@@ -195,6 +245,7 @@ def sun(d, x, y, r, fill=WHITE, faced=True):
     for i in range(10):
         a = i * 36
         d.poly([polar(x, y, r * 1.18, a - 9), polar(x, y, r * 1.62, a), polar(x, y, r * 1.18, a + 9)], fill, MED)
+        d.line(polar(x, y, r * 1.18, a + 18), polar(x, y, r * 1.38, a + 18), w=FINE)
     d.circle(x, y, r, fill)
     if faced:
         face(d, x, y - r * .1, r * .75, "happy", "smile", cheek=fill)
@@ -212,6 +263,9 @@ def butterfly(d, x, y, s, ang=0, fill=WHITE, spot=WHITE):
             d.ellipse(side * s * .62, -s * .35, s * .62, s * .5, fill, BOLD, rot=side * -28)
             d.ellipse(side * s * .46, s * .42, s * .44, s * .38, fill, BOLD, rot=side * 28)
             d.circle(side * s * .7, -s * .4, s * .18, spot, MED)
+            d.circle(side * s * .48, s * .46, s * .14, spot, FINE)
+            for ex_, ey_ in ((1.02, -.22), (.88, -.02), (.5, -.72)):
+                d.circle(side * s * ex_, s * ey_, s * .06, spot, FINE)
             d.curve((side * s * .06, -s * .55), (side * s * .1, -s * 1.0), (side * s * .2, -s * 1.1), (side * s * .38, -s * 1.12))
             d.circle(side * s * .38, -s * 1.12, s * .07, BLACK, FINE)
         d.ellipse(0, 0, s * .14, s * .66, fill)
@@ -247,6 +301,8 @@ def balloon(d, x, y, r, string=200, fill=WHITE, sway=30):
     d.ellipse(x, y, r, r * 1.18, fill)
     d.poly([(x, y + r * 1.14), (x - r * .16, y + r * 1.36), (x + r * .16, y + r * 1.36)], fill, MED)
     d.arc(x, y, r * .68, r * .82, 195, 250, MED)
+    d.arc(x, y, r * .68, r * .82, 258, 270, MED)
+    d.arc(x, y, r * .8, r * .96, 20, 80, FINE)
 
 
 def bunting(d, x0, y0, x1, y1, sag, n, fills=None):
@@ -262,6 +318,8 @@ def bunting(d, x0, y0, x1, y1, sag, n, fills=None):
 def gift(d, x, y, w, h, fill=WHITE, ribbon=WHITE):
     d.rect(x - w / 2, y - h, w, h, 8, fill)
     d.rect(x - w * .56, y - h - h * .22, w * 1.12, h * .24, 8, fill)
+    for i, (dx, dy) in enumerate(((-.3, -.7), (-.34, -.28), (.3, -.56), (.34, -.16), (-.2, -.48), (.22, -.82))):
+        heart(d, x + w * dx, y + h * dy, min(w, h) * .055) if i % 2 else d.circle(x + w * dx, y + h * dy, min(w, h) * .045, fill, FINE)
     d.rect(x - w * .08, y - h * 1.22, w * .16, h * 1.22, 0, ribbon, MED)
     for s in (-1, 1):
         d.ellipse(x + s * w * .19, y - h * 1.36, w * .2, h * .13, ribbon, MED, rot=s * -25)
@@ -276,6 +334,8 @@ def cupcake(d, x, y, s, fill=WHITE, icing=WHITE, faced=True, top="cherry"):
             ("C", x - s * .45, y - s * 1.9, x + s * .45, y - s * 1.9, x + s * .4, y - s * 1.35),
             ("C", x + s * .6, y - s * 1.45, x + s * 1.15, y - s * 1.25, x + s * .9, y - s * .72),
             ("C", x + s * .5, y - s * .55, x - s * .5, y - s * .55, x - s * .9, y - s * .72), ("Z",)], icing)
+    for dx, dy, a in ((-.55, -.95, 30), (.6, -1.02, -40), (-.2, -1.5, -20), (.28, -1.48, 50), (-.72, -.82, -60), (.02, -.72, 10)):
+        d.line(polar(x + s * dx, y + s * dy, s * .07, a), polar(x + s * dx, y + s * dy, s * .07, a + 180), w=MED)
     if faced:
         face(d, x, y - s * 1.12, s * .55, "happy", "smile", cheek=icing)
     if top == "cherry":

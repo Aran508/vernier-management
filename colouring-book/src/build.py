@@ -10,6 +10,7 @@ from reportlab.pdfgen import canvas
 
 from lib import Drawing
 from parts import star, sparkle, heart, face
+from scenery import dress
 
 SRC = Path(__file__).parent
 OUT = SRC.parent / "output"
@@ -23,7 +24,8 @@ MODULES = ("pages_fruit", "pages_veg", "pages_chars", "pages_animals", "pages_fa
 
 
 def all_pages():
-    return [p for m in MODULES for p in importlib.import_module(m).PAGES]
+    pages = [p for m in MODULES for p in importlib.import_module(m).PAGES]
+    return [(name, dress(name, fn, i)) for i, (name, fn) in enumerate(pages)]
 
 
 def title_page(cv):

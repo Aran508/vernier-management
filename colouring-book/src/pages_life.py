@@ -1,6 +1,6 @@
 """Category 6: Fun and Everyday Life."""
 import math
-from lib import Drawing, WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, Drawing, WHITE, BLACK, BOLD, MED, FINE
 from parts import *
 from pages_chars import big_eye, girl, boy
 from pages_animals import puppy
@@ -334,6 +334,7 @@ def page_picnic(d):
     butterfly(d, 420, 180, 40, 15)
 
 
+@inked
 def teddy(d, c={}):
     body, muzzle, bow = c.get("body", W), c.get("belly", W), c.get("trim", W)
     for s in (-1, 1):

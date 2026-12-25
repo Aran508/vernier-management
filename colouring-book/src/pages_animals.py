@@ -1,6 +1,6 @@
 """Category 4: Adorable Animals."""
 import math
-from lib import Drawing, WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, Drawing, WHITE, BLACK, BOLD, MED, FINE
 from parts import *
 from pages_chars import big_eye
 
@@ -14,6 +14,7 @@ def paw(d, x, y, rx, ry, fill=W, pads=True):
             d.line((x + rx * k, y + ry * .35), (x + rx * k * 1.05, y + ry * .92), w=MED)
 
 
+@inked
 def puppy(d, c={}):
     body, ear, belly = c.get("body", W), c.get("ear", W), c.get("belly", W)
     d.tube([(150, 250), (270, 210), (290, 90)], 55, body)
@@ -111,6 +112,7 @@ def page_kitten(d):
     d.line((800, 1290), (700, 1320), (560, 1290), (430, 1320), (300, 1295), w=MED)
 
 
+@inked
 def panda(d, c={}):
     dark, light = c.get("dark", W), c.get("body", W)
     for s in (-1, 1):
@@ -159,6 +161,7 @@ def page_panda(d):
     cloud(d, 610, 160, 190)
 
 
+@inked
 def bunny(d, c={}):
     body, inner, dress = c.get("body", W), c.get("inner", W), c.get("dress", W)
     for s, a in ((-1, -12), (1, 16)):
@@ -210,6 +213,7 @@ def page_bunny(d):
     heart(d, 150, 110, 40, -15)
 
 
+@inked
 def elephant(d, c={}):
     body, ear = c.get("body", W), c.get("ear", W)
     d.tube([(190, 210), (270, 240), (290, 320)], 26, body)
@@ -255,6 +259,7 @@ def page_elephant(d):
         leaf(d, x, 1110, 130, 22, -45)
 
 
+@inked
 def dino(d, c={}):
     body, belly, spike = c.get("body", W), c.get("belly", W), c.get("trim", W)
     for x, y, a in ((40, -360, 5), (165, -320, 40), (235, -215, 70), (235, -90, 100), (190, 60, 50), (260, 150, 55), (340, 230, 45)):
@@ -304,6 +309,7 @@ def page_dino(d):
     sun(d, 160, 160, 65)
 
 
+@inked
 def fox(d, c={}):
     body, white, dark = c.get("body", W), c.get("belly", W), c.get("trim", W)
     d.smooth([(90, 310), (260, 330), (390, 220), (400, 40), (320, -80), (300, 40), (230, 150), (110, 210)], body)

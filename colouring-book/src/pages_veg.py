@@ -1,10 +1,11 @@
 """Category 2: Funny Vegetables."""
-from lib import Drawing, WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, Drawing, WHITE, BLACK, BOLD, MED, FINE
 from parts import *
 
 W = WHITE
 
 
+@inked
 def carrot(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     for a, ln in ((-145, 220), (-35, 220), (-118, 270), (-62, 270), (-90, 300)):
@@ -20,6 +21,7 @@ def carrot(d, c={}):
     arm(d, [(680, 610), (790, 660), (880, 620)], 28, 34, body)
 
 
+@inked
 def rabbit_mini(d, x, y, s):
     with d.at(x, y, s=s):
         d.ellipse(-35, -130, 26, 85, rot=-12)
@@ -41,6 +43,7 @@ def page_carrot(d):
     cloud(d, 840, 210, 210)
 
 
+@inked
 def broccoli(d, c={}):
     body, st = c.get("body", W), c.get("stem", W)
     leg(d, 440, 880, 400, 1000, side=-1, sfill=c.get("shoe", W), fill=st)
@@ -71,6 +74,7 @@ def page_broccoli(d):
         sparkle(d, x, y, 28)
 
 
+@inked
 def tomato(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     leg(d, 410, 800, 370, 930, side=-1, sfill=c.get("shoe", W), fill=body)
@@ -112,6 +116,7 @@ def page_tomato(d):
     heart(d, 900, 160, 30, -10)
 
 
+@inked
 def potato(d, c={}):
     body = c.get("body", W)
     leg(d, 420, 900, 380, 1030, side=-1, sfill=c.get("shoe", W), fill=body)
@@ -157,6 +162,7 @@ def page_potato(d):
         star(d, x, y, r)
 
 
+@inked
 def corn(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     with d.at(500, 640, rot=8):
@@ -197,6 +203,7 @@ def page_corn(d):
         star(d, x, y, r, -10)
 
 
+@inked
 def pumpkin(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     leg(d, 390, 850, 350, 970, side=-1, sfill=c.get("shoe", W), fill=body)
@@ -235,6 +242,7 @@ def page_pumpkin(d):
         leaf(d, x, y, 90, 40, a)
 
 
+@inked
 def mushroom(d, c={}):
     cap, st = c.get("body", W), c.get("stem", W)
     leg(d, 440, 920, 400, 1030, side=-1, sfill=c.get("shoe", W), fill=st)
@@ -250,6 +258,7 @@ def mushroom(d, c={}):
     arm(d, [(660, 790), (780, 800), (830, 710)], 28, 34, st)
 
 
+@inked
 def snail(d, x, y, s, flip=False):
     with d.at(x, y, s=s, flip=flip):
         d.tube([(-95, 40), (60, 45), (100, 10), (105, -45)], 55)

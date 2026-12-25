@@ -2,7 +2,7 @@
 
 Every figure is centred on its head at (0, 0) with feet near y = 500.
 """
-from lib import WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, WHITE, BLACK, BOLD, MED, FINE
 from parts import *
 from pages_chars import big_eye, head_base, bob_fringe, fringe, legs, chibi_arm
 
@@ -17,6 +17,7 @@ POSES = {
 }
 
 
+@inked
 def kid(d, hair="buns", outfit="overalls", pose="down", eyes="shine", m="open"):
     if hair == "buns":
         for s in (-1, 1):
@@ -59,6 +60,7 @@ def kid(d, hair="buns", outfit="overalls", pose="down", eyes="shine", m="open"):
         heart(d, 120, -140, 40, 14)
 
 
+@inked
 def critter(d, kind, pose="down", eyes="shine", m="smile"):
     if kind == "mouse":
         d.tube([(90, 330), (240, 380), (310, 270), (260, 210)], 24)
@@ -137,6 +139,7 @@ def veg_limbs(d, y, wd, up=True):
         arm(d, [(s * wd, 30), (s * (wd + 70), 40), (s * (wd + 100), lift)], 22, 27)
 
 
+@inked
 def peapod(d):
     veg_limbs(d, 170, 110)
     d.smooth([(-20, -310), (110, -230), (150, -20), (110, 190), (20, 260), (-110, 190), (-150, -20), (-120, -220)])
@@ -147,6 +150,7 @@ def peapod(d):
     d.path([("M", -60, -290), ("C", -30, -250, 20, -280, 40, -310), ("C", 0, -330, -40, -325, -60, -290), ("Z",)])
 
 
+@inked
 def eggplant(d):
     veg_limbs(d, 200, 150, False)
     d.path([("M", -30, -230), ("C", 70, -260, 90, -110, 140, -20), ("C", 230, 130, 140, 270, 0, 270), ("C", -150, 270, -220, 130, -140, 0),
@@ -157,6 +161,7 @@ def eggplant(d):
     face(d, 0, 50, 115, "happy", "open")
 
 
+@inked
 def pepper(d):
     veg_limbs(d, 170, 170)
     d.smooth([(0, -170), (130, -210), (200, -90), (180, 90), (120, 220), (40, 195), (-40, 195), (-120, 220), (-180, 90), (-200, -90), (-130, -210)])
@@ -166,6 +171,7 @@ def pepper(d):
     face(d, 0, 0, 120, "shine", "tongue")
 
 
+@inked
 def onion(d):
     veg_limbs(d, 180, 165, False)
     for a in (-112, -90, -68):
@@ -180,6 +186,7 @@ def onion(d):
         d.curve((dx, 225), (dx, 250), (dx * 1.5, 250), (dx * 1.8, 268), w=FINE)
 
 
+@inked
 def radish(d):
     for a, ln in ((-130, 190), (-90, 230), (-50, 190)):
         leaf(d, 0, -110, ln, ln * .25, a)

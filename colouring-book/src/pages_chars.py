@@ -1,6 +1,6 @@
 """Category 3: original anime-inspired chibi characters (no existing IP)."""
 import math
-from lib import Drawing, WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, Drawing, WHITE, BLACK, BOLD, MED, FINE
 from parts import *
 
 W = WHITE
@@ -18,7 +18,14 @@ def big_eye(d, x, y, r=42, style="shine", iris=None):
         d.ellipse(x, y + r * .3, r * .36, r * .5, BLACK, 0)
     d.circle(x - r * .22, y - r * .22, r * .34, W, 0)
     d.circle(x + r * .28, y + r * .68, r * .15, W, 0)
-    d.arc(x, y - r * .05, r * 1.08, r * 1.3, 215, 325, 6)
+    d.arc(x, y - r * .05, r * 1.08, r * 1.3, 212, 328, 6)
+    side = -1 if x < 0 else 1
+    for a0, a1, l in ((-42, -30, 1.55), (-22, -14, 1.48)):
+        p0 = (x + side * r * 1.08 * math.cos(math.radians(a0)), y - r * .05 + r * 1.3 * math.sin(math.radians(a0)))
+        p1 = (x + side * r * l * math.cos(math.radians(a1)), y - r * .05 + r * 1.3 * l / 1.08 * math.sin(math.radians(a1)))
+        d.line(p0, p1, w=MED)
+    d.circle(x - r * .28, y + r * .45, r * .08, W, 0)
+    d.arc(x, y + r * .2, r * .56, r * .76, 35, 145, FINE)
 
 
 def head_base(d, skin, eyes="shine", m="smile", iris=None, ears=True, cheek=None):
@@ -30,6 +37,11 @@ def head_base(d, skin, eyes="shine", m="smile", iris=None, ears=True, cheek=None
     for s in (-1, 1):
         big_eye(d, s * 82, 30, 40, eyes, iris)
         d.ellipse(s * 132, 108, 30, 18, cheek or skin, FINE)
+        for k in (-13, 1, 15):
+            d.line((s * 132 + k, 100), (s * 132 + k - 6, 116), w=FINE)
+        d.arc(s * 82, -28, 46, 24, 235, 305, MED)
+        d.arc(s * 196, 40, 15, 24, 100 if s > 0 else -80, 260 if s > 0 else 80, FINE)
+    d.arc(0, 84, 12, 9, 40, 140, FINE)
     mouth(d, 0, 122, 34, m)
 
 
@@ -40,6 +52,11 @@ def fringe(d, hair, pts):
         cmds.append(("C", c1x, c1y, c2x, c2y, x, y))
     cmds.append(("Z",))
     d.path(cmds, hair)
+    # strands of hair
+    for c in ((-150, -90, -170, -160, -110, -215, -55, -232), (-105, -105, -105, -170, -55, -210, -5, -222),
+              (150, -100, 170, -160, 120, -210, 75, -230), (112, -112, 118, -165, 80, -200, 40, -215),
+              (-185, -40, -200, -80, -195, -115, -180, -140), (188, -45, 202, -85, 198, -115, 182, -142)):
+        d.curve((c[0], c[1]), (c[2], c[3]), (c[4], c[5]), (c[6], c[7]), w=FINE)
 
 
 def bob_fringe(d, hair):
@@ -64,13 +81,20 @@ def chibi_arm(d, pts, sleeve, skin, width=52):
     hand(d, x, y, 38, math.degrees(math.atan2(y - py, x - px)), skin)
 
 
+@inked
 def girl(d, c={}, arms="wave"):
     skin, hair, dress, shoes = c.get("skin", W), c.get("hair", W), c.get("dress", W), c.get("shoe", W)
     # pigtails behind
     for s in (-1, 1):
         d.smooth([(s * 170, -100), (s * 300, -60), (s * 330, 80), (s * 285, 200), (s * 340, 265),
                   (s * 230, 260), (s * 190, 130), (s * 200, 20)], hair)
+    for s in (-1, 1):
+        d.line((s * 222, -40), (s * 288, 60), (s * 262, 165), (s * 300, 238), w=FINE)
+        d.line((s * 212, 5), (s * 248, 90), (s * 222, 175), (s * 250, 232), w=FINE)
     legs(d, skin, shoes)
+    for s in (-1, 1):
+        for y in (500, 520):
+            d.line((s * 45, y), (s * 100, y - 3), w=FINE)
     chibi_arm(d, [(-90, 225), (-185, 290), (-215, 360)], skin, skin)
     if arms == "wave":
         chibi_arm(d, [(90, 225), (200, 240), (260, 140)], skin, skin)
@@ -80,6 +104,11 @@ def girl(d, c={}, arms="wave"):
             ("C", -190, 340, -110, 260, -100, 175), ("Z",)], dress)
     d.line((-112, 275), (0, 290), (112, 275), w=MED)
     heart(d, 0, 355, 36, fill=c.get("trim", W))
+    for s in (-1, 1):
+        d.curve((s * 70, 295), (s * 95, 340), (s * 120, 385), (s * 128, 438), w=FINE)
+        d.curve((s * 105, 290), (s * 140, 330), (s * 165, 370), (s * 178, 420), w=FINE)
+        flower(d, s * 78, 395, 17)
+    d.line((-190, 408), (-95, 430), (0, 435), (95, 430), (190, 408), w=FINE)
     for s in (-1, 1):
         d.ellipse(s * 45, 200, 52, 30, c.get("trim", W), rot=s * 22)
         d.ellipse(s * 85, 215, 45, 30, c.get("sleeve", dress), MED, rot=s * 35)
@@ -91,6 +120,7 @@ def girl(d, c={}, arms="wave"):
         d.circle(s * 200, -125, 20, c.get("trim", W))
 
 
+@inked
 def boy(d, c={}):
     skin, hair, top, pants, shoes = (c.get(k, W) for k in ("skin", "hair", "top", "pants", "shoe"))
     legs(d, skin, shoes)
@@ -100,6 +130,11 @@ def boy(d, c={}):
     chibi_arm(d, [(90, 225), (185, 290), (170, 380)], top, skin)
     d.path([("M", -105, 180), ("L", 105, 180), ("L", 135, 385), ("C", 60, 405, -60, 405, -135, 385), ("Z",)], top)
     d.line((-128, 330), (128, 330), w=MED)
+    d.line((-130, 358), (130, 358), w=FINE)
+    d.arc(0, 180, 52, 34, 0, 180, MED)
+    for s in (-1, 1):
+        d.line((s * 118, 265), (s * 98, 285), w=FINE)
+        d.rect(s * 66 - 30, 392, 60, 34, 8, pants, FINE)
     star(d, 0, 262, 48, fill=c.get("trim", W))
     head_base(d, skin, "shine", "open", c.get("iris"))
     fringe(d, hair, [(200, -10, 170, -30, 165, -75), (140, -60, 110, -55, 100, -30), (90, -80, 60, -95, 20, -100),
@@ -145,6 +180,7 @@ def page_boy(d):
     sun(d, 860, 500, 55)
 
 
+@inked
 def princess(d, c={}):
     skin, hair, dress = c.get("skin", W), c.get("hair", W), c.get("dress", W)
     d.smooth([(-60, -240), (180, -190), (260, 0), (250, 180), (330, 330), (210, 370), (120, 250), (0, 230),
@@ -189,6 +225,7 @@ def page_princess(d):
         flower(d, x, y, 48)
 
 
+@inked
 def warrior(d, c={}):
     skin, hair, tunic, cape, shoes = (c.get(k, W) for k in ("skin", "hair", "dress", "cape", "shoe"))
     d.path([("M", -110, 190), ("C", -260, 260, -300, 420, -330, 520), ("C", -230, 480, -150, 560, -60, 500),
@@ -239,6 +276,7 @@ def page_warrior(d):
     sparkle(d, 910, 340, 34)
 
 
+@inked
 def fairy(d, c={}):
     skin, hair, dress, wing = c.get("skin", W), c.get("hair", W), c.get("dress", W), c.get("wing", W)
     for s in (-1, 1):
@@ -279,6 +317,7 @@ def page_fairy(d):
         flower(d, x, y, 55, stem=130)
 
 
+@inked
 def student(d, c={}):
     skin, hair, top, skirt = (c.get(k, W) for k in ("skin", "hair", "top", "skirt"))
     d.smooth([(-60, -240), (170, -200), (250, -40), (235, 150), (290, 260), (190, 270), (130, 150), (-130, 150),
@@ -338,6 +377,7 @@ def page_student(d):
     d.poly([(100, 810), (200, 810), (180, 755), (120, 755)])
 
 
+@inked
 def pet(d, c={}):
     """'Puffle': original round companion with leaf-tip ears, wings and a swirl tail."""
     body, wing, tip = c.get("body", W), c.get("wing", W), c.get("trim", W)

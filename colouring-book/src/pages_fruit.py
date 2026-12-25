@@ -1,11 +1,12 @@
 """Category 1: Cute Fruits. Character functions accept colours for the cover."""
 import math
-from lib import Drawing, WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, Drawing, WHITE, BLACK, BOLD, MED, FINE
 from parts import *
 
 W = WHITE
 
 
+@inked
 def apple(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     leg(d, 420, 850, 390, 960, side=-1, fill=body, sfill=c.get("shoe", W))
@@ -32,6 +33,7 @@ def page_apple(d):
         sparkle(d, x, y, r)
 
 
+@inked
 def strawberry(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     leg(d, 440, 880, 400, 1000, side=-1, sfill=c.get("shoe", W), fill=body)
@@ -63,6 +65,7 @@ def page_strawberry(d):
     leaf(d, 500, 1168, 70, 28, -125)
 
 
+@inked
 def banana(d, c={}):
     body = c.get("body", W)
     leg(d, 520, 990, 450, 1120, side=-1, sfill=c.get("shoe", W), fill=body)
@@ -91,6 +94,7 @@ def page_banana(d):
     d.curve((130, 1035), (100, 1070), (160, 1110), (130, 1145), w=MED)
 
 
+@inked
 def watermelon(d, c={}):
     rind, flesh = c.get("rind", W), c.get("body", W)
     leg(d, 400, 800, 370, 920, side=-1, sfill=c.get("shoe", W), fill=rind)
@@ -127,6 +131,7 @@ def page_watermelon(d):
         d.ellipse(x, 1152, 6, 10, BLACK, FINE)
 
 
+@inked
 def pineapple(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     with d.at(500, 660, rot=-6):
@@ -166,6 +171,7 @@ def page_pineapple(d):
         d.line((x + 35, y + 10), (x + 45, y - 50), w=BOLD)
 
 
+@inked
 def orange(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     leg(d, 420, 780, 390, 900, side=-1, sfill=c.get("shoe", W), fill=body)
@@ -198,6 +204,7 @@ def page_orange(d):
     face(d, 500, 1170, 55, "happy", "smile")
 
 
+@inked
 def grapes(d, c={}):
     body, lf = c.get("body", W), c.get("leaf", W)
     leg(d, 460, 920, 420, 1050, side=-1, sfill=c.get("shoe", W), fill=body)

@@ -1,6 +1,6 @@
 """Category 5: Fantasy and Magical World."""
 import math
-from lib import Drawing, WHITE, BLACK, BOLD, MED, FINE
+from lib import inked, Drawing, WHITE, BLACK, BOLD, MED, FINE
 from parts import *
 from pages_chars import big_eye
 
@@ -28,6 +28,7 @@ def tower(d, x, top, wd, base, wall=W, roof=W, flag=W):
     window(d, x, top + 55, wd * .36, wd * .6)
 
 
+@inked
 def castle(d, c={}):
     wall, roof, flag, door = c.get("wall", W), c.get("roof", W), c.get("trim", W), c.get("door", W)
     tower(d, 190, 520, 150, 1000, wall, roof, flag)
@@ -63,6 +64,7 @@ def page_castle(d):
         star(d, x, y, r)
 
 
+@inked
 def unicorn(d, c={}):
     body, mane, horn, hoof = c.get("body", W), c.get("mane", W), c.get("trim", W), c.get("hoof", W)
     # tail
@@ -176,6 +178,7 @@ def page_fairygarden(d):
         sparkle(d, x, y, r)
 
 
+@inked
 def mushroom_house(d, c={}):
     cap, st, spot, door = c.get("body", W), c.get("stem", W), c.get("spot", W), c.get("door", W)
     d.rect(660, 180, 80, 220, 8, st)
@@ -222,6 +225,7 @@ def page_mushhouse(d):
         star(d, x, y, r)
 
 
+@inked
 def dragon(d, c={}):
     body, belly, wing, horn = c.get("body", W), c.get("belly", W), c.get("wing", W), c.get("trim", W)
     for s in (-1, 1):
